@@ -1,0 +1,19 @@
+# Build folders
+bin/
+obj/
+
+# Rider IDE
+.idea/
+
+# OS files
+.DS_Store
+
+# Logs
+*.log
+
+# Upload folder (important for this project)
+uploads/
+
+# Environment configs
+.env
+
