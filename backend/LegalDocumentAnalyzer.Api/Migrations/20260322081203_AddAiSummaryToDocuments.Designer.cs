@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace LegalDocumentAnalyzer.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260309152208_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260322081203_AddAiSummaryToDocuments")]
+    partial class AddAiSummaryToDocuments
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,22 +27,23 @@ namespace LegalDocumentAnalyzer.Api.Migrations
 
             modelBuilder.Entity("LegalDocumentAnalyzer.Api.Models.Entities.Document", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("AiSummary")
+                        .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ErrorMessage")
-                        .HasColumnType("text");
-
                     b.Property<string>("ExtractedText")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("FilePath")
@@ -79,6 +80,50 @@ namespace LegalDocumentAnalyzer.Api.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("documents", (string)null);
+                });
+
+            modelBuilder.Entity("LegalDocumentAnalyzer.Api.Models.Entities.DocumentChunk", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CharacterCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ChunkIndex")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DocumentId");
+
+                    b.ToTable("document_chunks", (string)null);
+                });
+
+            modelBuilder.Entity("LegalDocumentAnalyzer.Api.Models.Entities.DocumentChunk", b =>
+                {
+                    b.HasOne("LegalDocumentAnalyzer.Api.Models.Entities.Document", "Document")
+                        .WithMany("Chunks")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Document");
+                });
+
+            modelBuilder.Entity("LegalDocumentAnalyzer.Api.Models.Entities.Document", b =>
+                {
+                    b.Navigation("Chunks");
                 });
 #pragma warning restore 612, 618
         }

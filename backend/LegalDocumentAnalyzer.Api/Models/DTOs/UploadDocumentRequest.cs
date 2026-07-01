@@ -4,6 +4,6 @@ namespace LegalDocumentAnalyzer.Api.Models.DTOs
 {
     public class UploadDocumentRequest
     {
-        public IFormFile File { get; set; }
+        public required IFormFile File { get; set; }
     }
 }
